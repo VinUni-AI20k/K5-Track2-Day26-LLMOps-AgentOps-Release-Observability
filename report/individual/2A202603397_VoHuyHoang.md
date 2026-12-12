@@ -44,17 +44,17 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 ## 5. CP4 — Candidate và phát hành
 
-- Bạn sửa gì trong `v2.yaml`, nhắm vào điểm yếu nào ở CP2:
-- Metric v1 → v2:
+- Trong `v2.yaml`, bổ sung quy tắc escalation để phân biệt ticket cần xử lý khẩn cấp/đơn hỏng/giao trễ nghiêm trọng/cần nhân viên can thiệp với câu hỏi thông tin chung. Thay đổi nhắm vào field yếu nhất ở CP2 là `escalate`.
+- Kết quả CI local so với baseline production (20 ticket, cùng dataset `ds-80c913e82a`):
 
 | Metric | v1 | v2 |
 |---|---|---|
-| score | | |
-| category / priority / escalate | | |
-| p95 latency | | |
-| cost / item | | |
+| score | 71.7% | 81.7% |
+| category / priority / escalate | 90% / 70% / 55% | 90% / 70% / 85% |
+| p95 latency | 1082 ms | 1110 ms |
+| cost / item | $0.000064 | $0.000074 |
 
-- Đánh đổi cost/latency so với giới hạn trong policy:
+- Đánh đổi cost/latency so với giới hạn trong policy: p95 tăng khoảng 2.51% (ratio `1.0251`, dưới giới hạn `1.3`); cost/item tăng khoảng 15.62% (ratio `1.1562`, dưới giới hạn `2.0`). Score tăng 10 điểm phần trăm; cả năm check gate đều PASS.
 - Release `paused` và `promoted`: release ID, đường dẫn evidence:
 - Link PR có check `eval-gate` xanh:
 - So sánh trace v1 và v2 trên cùng một ticket (trace ID):
