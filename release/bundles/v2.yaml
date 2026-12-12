@@ -1,6 +1,6 @@
 name: logix-ops-triage
 description: Trợ lý phân loại ticket vận hành LogiX-VN — bản đang chạy production.
-commit_message: Clarify escalation rules to improve escalation accuracy
+commit_message: Candidate v2 with clarified escalation rules
 model: logix-mini
 params:
   temperature: 0.2
