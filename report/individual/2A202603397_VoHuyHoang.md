@@ -37,10 +37,10 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 ## 4. CP3 — Eval gate
 
-- Lần INCONCLUSIVE: lệnh, kết quả, lý do:
-- Lần thử với bundle `scratch/`: lệnh, kết quả, check nào hỏng/đạt:
-- INCONCLUSIVE khác FAIL thế nào, vì sao không được coi là PASS:
-- Vì sao `score_drop` so với baseline:
+- Lần INCONCLUSIVE: chạy `eval --bundle release/bundles/v1.yaml --limit 10`, sau đó gate report đó với baseline `eval-v1-417e8368.json`. Kết quả `INCONCLUSIVE` vì candidate chỉ có 10 mẫu, thấp hơn `min_samples: 15`; log: [`gate-inconclusive.txt`](../../submission/evidence/CP3/gate-inconclusive.txt), report: [`gate-inconclusive.json`](../../submission/reports/gate-inconclusive.json).
+- Lần thử với bundle `scratch/`: đổi temperature từ `0.2` lên `1.0` trong `scratch/v1-temp.yaml`; candidate có digest `sha256:1d133cb06a51e266`, 20 mẫu và coverage 100%. Kết quả `FAIL`: `score_drop` là `0.0500`, vượt ngưỡng `0.0200`. Bốn check còn lại đạt: JSON hợp lệ `1.0000 >= 0.95`, tool error `0.0000 <= 0.05`, p95 latency ratio `1.0000 <= 1.3`, cost ratio `1.0000 <= 2.0`. Score giảm từ baseline `71.67%` xuống `66.67%`; log: [`gate-temp.txt`](../../submission/evidence/CP3/gate-temp.txt), report: [`gate-temp.json`](../../submission/reports/gate-temp.json).
+- `INCONCLUSIVE` nghĩa là chưa đủ bằng chứng để quyết định, còn `FAIL` nghĩa là đã đủ mẫu/coverage nhưng một hay nhiều check vi phạm policy. Không thể coi `INCONCLUSIVE` là PASS vì thiếu dữ liệu không chứng minh candidate an toàn.
+- `score_drop` được so với production baseline để phát hiện regression so với chất lượng đang chạy. Trong lần này candidate giảm 5 điểm phần trăm, lớn hơn mức giảm tối đa 2 điểm phần trăm cho phép, dù các metric latency và cost không đổi.
 
 ## 5. CP4 — Candidate và phát hành
 

@@ -1,0 +1,8 @@
+{
+  "policy_version": "gate-v1",
+  "checks": [],
+  "reasons": [
+    "candidate có 10 mẫu, cần ít nhất 15"
+  ],
+  "decision": "INCONCLUSIVE"
+}
