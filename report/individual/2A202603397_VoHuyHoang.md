@@ -68,7 +68,7 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 - Override: reason, ticket. Override nên được kiểm soát thế nào:
 - Rollback: lệnh, thời gian thực hiện, vì sao nhanh hơn rollback code:
 - Phòng ngừa:
-- Link PR có check `eval-gate` đỏ:
+- Link PR có check `eval-gate` đỏ: 
 
 ## 7. Bonus
 
