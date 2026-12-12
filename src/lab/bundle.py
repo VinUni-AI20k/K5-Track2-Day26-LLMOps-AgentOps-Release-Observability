@@ -26,7 +26,13 @@ def compute_digest(data: dict) -> str:
     - Định dạng trả về: "sha256:" + 16 ký tự hex đầu tiên của SHA-256, ví dụ "sha256:3f2a9c0d11b4e7aa".
     """
     # TODO CP2: hoàn thành hàm này (gợi ý: chuẩn hóa thành chuỗi JSON rồi băm).
-    raise NotImplementedError("TODO CP2: compute_digest")
+    selected_fields = {}
+    for field in data.keys():
+        if field in PINNED_FIELDS:
+            selected_fields[field] = data[field]
+
+    json_field = json.dumps(selected_fields, sort_keys=True, ensure_ascii=False)
+    return f"sha256:{_sha(json_field)[:16]}"
 
 
 @dataclass
