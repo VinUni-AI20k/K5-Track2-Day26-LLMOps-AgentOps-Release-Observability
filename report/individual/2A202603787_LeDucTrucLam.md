@@ -6,17 +6,63 @@
 
 ## 1. Thông tin
 
-- Họ tên:
-- MSSV (trùng `student.yaml`):
-- Email:
-- Link repository:
+- Họ tên: Lê Đức Trúc Lâm
+- MSSV (trùng `student.yaml`): 2A202603787
+- Email: 26ai.lamldt@vinuni.edu.vn
+- Link repository: https://github.com/truclamld/K5-Track2-DAY26-LeDucTrucLam-2A202603787-LLMOps-AgentOps-Release-Observability
 - Dataset version (in ra khi chạy `eval`):
-- Hệ điều hành / Python:
+- Hệ điều hành / Python: macOS 27 Golden Gate, Python 3.13.2
 
 ## 2. CP1 — Trace agent ADK
 
-- Trace Example 1 (span tool), Example 2 (tên/tag/metadata), Example 3 (span từng agent), Example 4 (score), mỗi trace ghi trace id + ảnh hoặc link:
-- Vì sao Example 2 phải dùng `run_async()`:
+### Trace Example 1 (span tool), Example 2 (tên/tag/metadata), Example 3 (span từng agent), Example 4 (score), mỗi trace ghi trace id + ảnh hoặc link:
+
+```bash
+Langfuse client is authenticated and ready!
+
+=== Part 1: Google ADK + Langfuse ===
+
+--- Example 1: Hello world agent with a tool call ---
+Hello Langfuse 👋
+
+How can I help you today?
+
+--- Example 2: Named and filterable traces ---
+Hello Langfuse 👋 How can I help you today?
+
+--- Example 3: Multi-agent pipeline with Workflow ---
+[researcher] * Langfuse is an open-source LLM engineering platform designed to help developers debug, analyze, and iterate on their generative AI applications.
+* It provides comprehensive observability features, including prompt management, cost tracking, and detailed tracing of LLM inputs and outputs.
+[writer] Langfuse is a friendly, open-source LLM engineering platform that helps you build better generative AI apps with comprehensive observability tools like detailed tracing, prompt management, and cost tracking.
+
+--- Example 4: Score traces with user feedback ---
+Hello Langfuse 👋 How can I help you today?
+Scored trace_id: 366bb24c6c769cb04db7efbd1e7ceac8
+```
+
+**Example 1 — Agent gọi tool `say_hello`**  
+Trace ID `df6c3e718266d83d7d45bbffe62ec8d1`
+
+![Example 1 — Span say_hello trong cây trace](../../submission/evidence/cp1-trace-example1.png)
+
+**Example 2 — Tên trace, tag và metadata**  
+Trace ID `93d1d0d17fa2523defe23617099dcf8b`
+
+![Example 2 — hello-agent-request với hai tag và metadata named-trace](../../submission/evidence/cp1-trace-named.png)
+
+**Example 3 — Pipeline `researcher → writer`, tổng 224 token**  
+Trace ID `db5d78141fc2ce29e263b6c959c929c1`
+
+![Example 3 — Span riêng của researcher và writer](../../submission/evidence/cp1-trace-pipeline.png)
+
+**Example 4 — Score `user-feedback = 1.00` trên `adk-request`**  
+Trace ID `366bb24c6c769cb04db7efbd1e7ceac8`
+
+![Example 4 — Score và comment The answer was helpful.](../../submission/evidence/cp1-trace-score.png)
+
+### Vì sao Example 2 phải dùng `run_async()`:
+
+propagate_attributes(...) đặt tên trace, tag và metadata trong context OpenTelemetry. Vòng async for chạy bên trong khối with, nên các span của agent được tạo khi context đó còn hiệu lực. Trace hello-agent-request của lần chạy cho thấy các thuộc tính này đã được ghi nhận (trace ID: `93d1d0d17fa2523defe23617099dcf8b`).
 
 ## 3. CP2 — Release unit và baseline
 
