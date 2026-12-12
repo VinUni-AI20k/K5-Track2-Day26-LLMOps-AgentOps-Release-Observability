@@ -66,11 +66,21 @@ propagate_attributes(...) đặt tên trace, tag và metadata trong context Open
 
 ## 3. CP2 — Release unit và baseline
 
-- Digest của v1:
-- Trường nào nằm trong digest, trường nào không, vì sao:
-- Metric baseline v1 (score và từng field, json_valid, tool_error, p95, cost):
+- Digest của v1: `sha256:c21148b181b2c0b4`
+- Trường nào nằm trong digest, trường nào không, vì sao: model, params, prompt, tools nằm trong digest vì chúng quyết định hành vi của bundle. name, description và commit_message là metadata mô tả nên bị bỏ qua.
+- Metric baseline v1 (score và từng field, json_valid, tool_error, p95, cost): 20/20 ticket được chấm. Score 80%. category 90%, priority 80%, escalate 70%. JSON hợp lệ 100%, lỗi tool 0%, p95 1082,3 ms, chi phí mô phỏng 0,000064 USD/ticket.
 - Field yếu nhất và 2 trace minh họa (trace id + ticket id + output sai ở đâu):
+
+Theo kết quả, escalate là field yếu nhất, đúng 14/20 (70%). Dẫn chứng từ 2 ticket:
+
+| Ticket | Trace ID                           | Đáp án → output  | Diễn giải                                                        | Ảnh bằng chứng                                               |
+|--------|------------------------------------|------------------|------------------------------------------------------------------|--------------------------------------------------------------|
+| `T008` | `6a814e0c60c32917334a9d1a29ff28a3` | `false` → `true` | Đơn giao nhầm địa chỉ, v1 chuyển cấp dư so với đáp án.           | [Ảnh Langfuse](../../submission/evidence/cp2-error-t008.png) |
+| `T046` | `42ff26e7691ceb3f4096e2e686a01bff` | `true` → `false` | Đơn của khách doanh nghiệp VIP trễ 7 ngày, v1 bỏ sót chuyển cấp. | [Ảnh Langfuse](../../submission/evidence/cp2-error-t046.png) |
+
 - Điều gì xảy ra khi sửa `v1.yaml` sau khi đã đăng ký, và vì sao như vậy là đúng:
+
+Khi thử đổi temperature trong file `v1.yaml` (đã thử trên bản sao nên không ảnh hưởng đến repo này), digest bị đổi thành sha256:cc80f6641b7812a8 khác với ban đầu. Công cụ eval phát hiện digest khác nhau nên thoát với exit code 1. Nhãn production có thể trỏ sang version mới, còn v1 vẫn định danh đúng cấu hình đã đăng ký.
 
 ## 4. CP3 — Eval gate
 
