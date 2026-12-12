@@ -80,14 +80,59 @@ Theo kết quả, escalate là field yếu nhất, đúng 14/20 (70%). Dẫn ch�
 
 - Điều gì xảy ra khi sửa `v1.yaml` sau khi đã đăng ký, và vì sao như vậy là đúng:
 
-Khi thử đổi temperature trong file `v1.yaml` (đã thử trên bản sao nên không ảnh hưởng đến repo này), digest bị đổi thành sha256:cc80f6641b7812a8 khác với ban đầu. Công cụ eval phát hiện digest khác nhau nên thoát với exit code 1. Nhãn production có thể trỏ sang version mới, còn v1 vẫn định danh đúng cấu hình đã đăng ký.
+Khi thử đổi temperature trong file `v1.yaml`, digest bị đổi thành sha256:cc80f6641b7812a8 khác với ban đầu. Công cụ eval phát hiện digest khác nhau nên thoát với exit code 1. Nhãn production có thể trỏ sang version mới, còn v1 vẫn định danh đúng cấu hình đã đăng ký.
 
 ## 4. CP3 — Eval gate
 
 - Lần INCONCLUSIVE: lệnh, kết quả, lý do:
+
+Lệnh:
+
+```bash
+baseline=submission/reports/eval-v1-c21148b1.json
+
+python src/run.py eval --bundle release/bundles/v1.yaml --limit 10 \
+  --out submission/reports/eval-v1-limit10.json
+  
+python src/run.py gate --baseline "$baseline" \
+  --candidate submission/reports/eval-v1-limit10.json \
+  | tee submission/evidence/cp3-gate-inconclusive.txt
+```
+
+Bundle v1-c21148b1 được chạy với --limit 10 và so với baseline CP2 gồm 20 ticket. Candidate được chấm 10/10 ticket, coverage 100%, nhưng policy gate-v1 yêu cầu tối thiểu 15 mẫu. Gate trả INCONCLUSIVE vì thiếu mẫu.
+
+[Link tới inconclusive log](../../submission/evidence/cp3-gate-inconclusive.txt)
+
 - Lần thử với bundle `scratch/`: lệnh, kết quả, check nào hỏng/đạt:
+
+Lệnh:
+
+```bash
+baseline=submission/reports/eval-v1-c21148b1.json
+
+python src/run.py eval --bundle scratch/v1-temp.yaml \
+  --out submission/reports/eval-v1-temp.json
+
+python src/run.py gate --baseline "$baseline" \
+  --candidate submission/reports/eval-v1-temp.json \
+  | tee submission/evidence/cp3-gate-scratch.txt
+```
+
+Temperature được tăng từ 0.2 lên 0.3 và chạy candidate `cand-cc80f664` trên cùng 20 ticket với baseline. Coverage đạt 100% và gate trả PASS. Cả năm check đều đạt: JSON hợp lệ 100% (mức tối thiểu 95%), lỗi tool 0% (tối đa 5%), score giảm 0 điểm phần trăm (tối đa 2), P95 latency bằng 1,00× baseline (tối đa 1,30×) và chi phí bằng 1,00× baseline (tối đa 2,00×). Score của cả hai bản đều là 80%. Trong mock LLM, mức phạt accuracy chỉ bắt đầu khi temperature vượt 0.3, nên thay đổi này cho cùng kết quả trên bộ ticket đã thử.
+
+[Link tới scratch log](../../submission/evidence/cp3-gate-scratch.txt)
+
 - INCONCLUSIVE khác FAIL thế nào, vì sao không được coi là PASS:
+
+INCONCLUSIVE (không thể kết luận) xảy ra khi gate không đủ bằng chứng để kết luận chất lượng của kết quả đầu ra, ví dụ như chỉ có 10 kết quả trong khi yêu cầu tối thiểu 15.
+
+FAIL (thất bại) xảy ra khi gate đã đủ bằng chứng theo yêu cầu, nhưng có 1 check trong `gate.py` đã bị vi phạm (như thiểu REQUIRE_METRIC, tỉ lệ JSON hợp lệ thấp hơn mức tối thiểu 95%,...) nên gate đánh giá kết quả bị hỏng, không dùng được.
+
+Cả 2 không được coi là PASS vì đây là các yêu cầu để candidate đi tiếp: cần đủ bằng chứng và cả năm check đều đạt
+
 - Vì sao `score_drop` so với baseline:
+
+Check này đo mức tụt so với bản đang chạy production. Baseline đạt 80% và policy cho phép giảm tối đa 2 điểm phần trăm, nên candidate cần đạt ít nhất 78% ở check này. Một ngưỡng tuyệt đối thấp hơn có thể cho qua một bản đã tụt chất lượng so với production. Lần thử thực tế cho 80% → 80%, tức score_drop = 0.
 
 ## 5. CP4 — Candidate và phát hành
 
@@ -119,8 +164,8 @@ Khi thử đổi temperature trong file `v1.yaml` (đã thử trên bản sao n�
 
 ## 7. Bonus (bỏ trống nếu không làm)
 
-- B1 — Canary: test bạn tự viết kiểm tra điều gì; vì sao hash ổn định theo session_id vẫn chưa đủ:
-- B2 — Drift: PSI, mức cảnh báo, metric production trên dữ liệu cao điểm thay đổi thế nào, ngưỡng cảnh báo đề xuất:
+- B1 — Canary: test bạn tự viết kiểm tra điều gì; vì sao hash ổn định theo session_id vẫn chưa đủ: Không làm
+- B2 — Drift: PSI, mức cảnh báo, metric production trên dữ liệu cao điểm thay đổi thế nào, ngưỡng cảnh báo đề xuất: Không làm
 
 ## 8. Khó khăn và cách xử lý
 
