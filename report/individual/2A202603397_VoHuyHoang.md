@@ -28,11 +28,12 @@ Example 2 dùng `run_async()` để chạy agent trong async context. Nhờ vậ
 
 ## 3. CP2 — Release unit và baseline
 
-- Digest của v1:
-- Trường nào nằm trong digest, trường nào không, vì sao:
-- Metric baseline v1 (score và từng field, json_valid, tool_error, p95, cost):
-- Field yếu nhất và 2 trace minh họa (trace ID + ticket ID + output sai ở đâu):
-- Điều gì xảy ra khi sửa `v1.yaml` sau khi đã đăng ký, và vì sao như vậy là đúng:
+- Digest của v1: `sha256:417e8368e80dc27a` (registry v1, model `logix-mini`).
+- Dataset: `ds-80c913e82a`, 20 ticket, judge coverage 100%.
+- Trường trong digest: `model`, `params`, `prompt`, `tools`, vì chúng quyết định hành vi trợ lý. Metadata như `name`, `description`, `commit_message` không nằm trong digest vì không thay đổi hành vi. JSON được chuẩn hóa theo thứ tự key để digest không đổi chỉ vì thứ tự khai báo khác nhau.
+- Metric baseline từ [`eval-v1-417e8368.json`](../../submission/reports/eval-v1-417e8368.json): score `71.67%`; category accuracy `90%`; priority accuracy `70%`; escalate accuracy `55%`; JSON hợp lệ `100%`; tool error `0%`; p95 latency `1082.3 ms`; cost/item `$0.000064`.
+- Field yếu nhất là `escalate` (55%). Hai ví dụ sai trong report: ticket `T008`, output dự đoán `escalate=true` trong khi nhãn đúng là `false`, trace `4493c542bdb3dff4afce958b677fbe42`; ticket `T010`, output cũng dự đoán `escalate=true` trong khi nhãn đúng là `false`, trace `91abda41a0df7643dd4823e92dd6dd9c`. Có thể mở hai trace này trong Langfuse theo trace ID.
+- Nếu sửa `v1.yaml` sau khi đăng ký, CLI sẽ tính digest mới và dừng khi thấy digest không khớp registry; `eval --label production` không chạy trên file đã bị sửa. Đây là điều cần có để version đã phát hành luôn trỏ tới đúng nội dung cấu hình cũ; muốn thay đổi phải tạo bundle/version mới.
 
 ## 4. CP3 — Eval gate
 
